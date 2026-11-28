@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{4}{c}{Annotator SD bin: $n$ / MAE} & & \multicolumn{2}{c}{SD $\geq1.2$ share} \\
+\cmidrule(lr){2-5}\cmidrule(lr){7-8}
+Unit & $<0.8$ & $0.8$--$1.2$ & $1.2$--$1.6$ & $\geq1.6$ & MAE & All & Top 20\% \\
+\midrule
+EN-nn-M & 127 / 0.260 & 80 / 0.517 & 175 / 0.631 & 340 / 1.247 & 0.844 & 71\% & 95\% \\
+EN-nn-H & 168 / 0.222 & 80 / 0.497 & 168 / 0.687 & 306 / 1.201 & 0.776 & 66\% & 98\% \\
+EN-pv & 15 / 0.675 & 34 / 0.753 & 98 / 1.000 & 165 / 0.894 & 0.902 & 84\% & 89\% \\
+DE-nn-M & 289 / 0.153 & 106 / 0.439 & 115 / 0.700 & 99 / 1.332 & 0.498 & 35\% & 96\% \\
+DE-nn-H & 180 / 0.282 & 90 / 0.605 & 151 / 0.949 & 188 / 1.324 & 0.817 & 56\% & 88\% \\
+DE-pv & 23 / 0.862 & 44 / 0.740 & 110 / 0.722 & 119 / 0.693 & 0.724 & 77\% & 69\% \\
+\bottomrule
+\end{tabular}
+\caption{Absolute error against annotator disagreement. The last two columns give the
+share of high-disagreement items (SD $\geq1.2$) in the whole set and among the 20\%
+largest residuals.}
+\label{tab:error}
+\end{table*}

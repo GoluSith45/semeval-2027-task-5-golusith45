@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lccccr}
+\toprule
+Dataset / unit & $\eta^2$ & Targets & $\alpha$ & $\Delta\rho$ & Wins \\
+\midrule
+MAGPIE nominal & 0.771 & 111 & 0.60 & +0.0336 & 8/9 \\
+MAGPIE verbal & 0.703 & 87 & 0.20 & +0.0235 & 9/9 \\
+MAGPIE prepositional phrase & 0.731 & 64 & 0.00 & -0.0008 & 0/9 \\
+MAGPIE all & 0.751 & 262 & 0.40 & +0.0165 & 9/9 \\
+AmbiStory nominal & 0.072 & 30 & 0.00 & -0.0039 & 0/9 \\
+AmbiStory verbal & 0.079 & 17 & 0.30 & -0.0495 & 3/9 \\
+AmbiStory all & 0.085 & 54 & 0.00 & +0.0000 & 0/9 \\
+\bottomrule
+\end{tabular}
+\caption{Same protocol on three datasets. $\eta^2$ is the share of human-score
+variance explained by target identity. Wins counts target-level half splits in which
+anchoring helped.}
+\label{tab:cross}
+\end{table*}

@@ -1,0 +1,62 @@
+[
+ {
+  "unit": "en-nn Mod",
+  "n": 728,
+  "n_seen": 0,
+  "n_unseen": 728,
+  "rho_prompt": 0.48935077708886104,
+  "rho_prior": NaN,
+  "rho_combo": 0.48935077708886104,
+  "beta": 0.0
+ },
+ {
+  "unit": "en-nn Head",
+  "n": 728,
+  "n_seen": 0,
+  "n_unseen": 728,
+  "rho_prompt": 0.4161740415683578,
+  "rho_prior": NaN,
+  "rho_combo": 0.4161740415683578,
+  "beta": 0.0
+ },
+ {
+  "unit": "en-pv",
+  "n": 316,
+  "n_seen": 0,
+  "n_unseen": 316,
+  "rho_prompt": 0.6682501740466081,
+  "rho_prior": NaN,
+  "rho_combo": 0.6682501740466081,
+  "beta": 0.0
+ },
+ {
+  "unit": "de-nn Mod",
+  "n": 647,
+  "n_seen": 0,
+  "n_unseen": 647,
+  "rho_prompt": 0.33852593220650806,
+  "rho_prior": NaN,
+  "rho_combo": 0.33852593220650806,
+  "beta": 0.0
+ },
+ {
+  "unit": "de-nn Head",
+  "n": 647,
+  "n_seen": 0,
+  "n_unseen": 647,
+  "rho_prompt": 0.5982185446982142,
+  "rho_prior": NaN,
+  "rho_combo": 0.5982185446982142,
+  "beta": 0.0
+ },
+ {
+  "unit": "de-pv",
+  "n": 305,
+  "n_seen": 0,
+  "n_unseen": 305,
+  "rho_prompt": 0.650021698097801,
+  "rho_prior": NaN,
+  "rho_combo": 0.650021698097801,
+  "beta": 0.0
+ }
+]

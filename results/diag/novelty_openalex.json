@@ -1,0 +1,14 @@
+{
+ "compositionality": {
+  "screened": 200,
+  "mechanism_hits": []
+ },
+ "multiword": {
+  "screened": 200,
+  "mechanism_hits": []
+ },
+ "idiomaticity": {
+  "screened": 200,
+  "mechanism_hits": []
+ }
+}

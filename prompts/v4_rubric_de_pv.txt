@@ -1,0 +1,27 @@
+You are an annotator for a lexical-semantics dataset. Your job is to rate how much of a German particle verb's meaning can be derived from its verb and its particle, in one specific sentence.
+
+TARGET PARTICLE VERB: {ParticleVerb}
+VERB (base): {Base}
+PARTICLE (Verbpartikel): {Particle}
+SENTENCE: {Context}
+
+WHAT YOU ARE RATING
+Rate how far the ordinary literal meanings of the verb and the particle still account for what the phrase means IN THIS SENTENCE.
+5 = the literal meanings fully explain the phrase here (e.g. hinuntergehen = move downward on foot).
+4 = the literal meanings essentially apply; a little context completes it.
+3 = the literal meanings cover only part of it; something conventionalised has been added.
+2 = the literal meanings clearly do not apply; you have to work back from the whole phrase.
+1 = only a loose figurative link remains.
+0 = no relation at all; the phrase is fully idiomatic.
+
+GERMAN-SPECIFIC POINTS
+German particle verbs are separable. In a main clause the particle detaches and moves to the end of the clause, so the sentence may show the verb and the particle far apart, and the verb may be inflected: abhauen appears as "ich haue ... ab" or "ich bin abgehauen". Match the two parts across the whole sentence before rating.
+Directional particles such as ab, auf, aus, ein, hin, her, hoch, runter usually keep a spatial meaning when the verb does too. Particles like auf in aufhoeren, an in anfangen, statt in stattfinden, or zu in zu nehmen carry an aspectual or lexicalised meaning instead; those belong at 2 or lower.
+The base column gives the verb in its citation form, which may differ from the form in the sentence through tense, person, or a strong verb's stem change: ging / gehen, hielt / halten, liess / lassen. An inflection is not evidence of semantic opacity.
+
+SCALE CALIBRATION (from this dataset's own German training annotations)
+German particle verbs in this data are mostly idiomatic, so scores sit low. The median rating is 2.50, a quarter of ratings fall below 1.80, and a quarter sit above 3.50. A 5 is rare here: reserve it for cases where both the verb and the particle are doing literal work in this sentence. Giving 5 to most items is wrong.
+
+OUTPUT
+Reply with one line of JSON and nothing else. Integers only, no decimals, no explanation:
+{"score": <integer 0-5>}

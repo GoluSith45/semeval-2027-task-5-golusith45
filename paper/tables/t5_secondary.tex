@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Context-variance $\rho$} & \multicolumn{3}{c}{RMSE} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Unit & Prompt & Final & $\Delta$ & Prompt & Final & $\Delta$ \\
+\midrule
+EN-nn-M & 0.1491 & 0.1488 & -0.0003 & 1.1077 & 1.0821 & -0.0255 \\
+EN-nn-H & 0.3013 & 0.3643 & +0.0631 & 1.0190 & 0.9988 & -0.0202 \\
+EN-pv & 0.5559 & 0.5522 & -0.0037 & 1.2031 & 1.1300 & -0.0731 \\
+DE-nn-M & 0.1091 & 0.1135 & +0.0043 & 0.7362 & 0.7188 & -0.0174 \\
+DE-nn-H & 0.3464 & 0.3668 & +0.0204 & 1.1346 & 1.0967 & -0.0379 \\
+DE-pv & 0.5034 & 0.4989 & -0.0046 & 1.0150 & 0.9205 & -0.0945 \\
+\bottomrule
+\end{tabular}
+\caption{The two secondary official metrics, before and after the post-processing.}
+\label{tab:secondary}
+\end{table*}

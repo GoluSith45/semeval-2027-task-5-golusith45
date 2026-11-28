@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Unit & $\Delta\rho$ & 95\% CI & Holdout & Holm $p$ \\
+\midrule
+EN-nn-M & +0.0492 & $[+0.012,+0.083]$ & 20/20 & 0.002 \\
+EN-nn-H & +0.1225 & $[+0.058,+0.184]$ & 20/20 & <0.001 \\
+EN-pv & +0.0192 & $[-0.009,+0.043]$ & 4/20 & 0.077 \\
+DE-nn-M & +0.0944 & $[+0.015,+0.163]$ & 20/20 & 0.016 \\
+DE-nn-H & +0.1346 & $[+0.065,+0.211]$ & 20/20 & <0.001 \\
+DE-pv & +0.0242 & $[-0.025,+0.063]$ & 4/20 & 0.143 \\
+\bottomrule
+\end{tabular}
+\caption{Increment over prompt-only scoring. CIs resample targets (2{,}000 draws).
+``Holdout'' counts the twenty target-level half splits in which the coefficient chosen on
+one half improved the other half. $p$ is one-sided, from the same target-level bootstrap,
+with a Holm correction for multiple comparisons over the six units ($m=6$).}
+\label{tab:delta}
+\end{table*}

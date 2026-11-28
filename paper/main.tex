@@ -1,0 +1,467 @@
+\documentclass[11pt]{article}
+\usepackage{acl}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{url}
+\setlength{\emergencystretch}{3em}
+\sloppy
+
+\title{Word-Level Anchoring for In-Context Compositionality Rating\\
+\large System Description for SemEval-2027 Task 5}
+
+\author{Chengpeng Kuang \\
+  School of Foreign Languages,\\
+  Huazhong University of Science and Technology \\
+  \texttt{3180608958@qq.com}}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We describe a system for SemEval-2027 Task 5, which asks for a 0--5 compositionality
+rating of a multiword expression as used in a given sentence. The system prompts a large language model
+once per sentence and applies one post-processing step: each prediction is shrunk toward the
+mean prediction of its target expression, with a coefficient selected per scoring unit on a
+target-level held-out split and then frozen, so no human rating is read at test time. Averaged
+over the six scoring units, Spearman's $\rho$ rises from 0.5238 to 0.5978. Four noun-compound
+units improve with intervals excluding zero; the two particle-verb units do not. We trace the
+difference to a word-level ceiling: a leave-one-out target mean, which uses no model, reaches
+0.70--0.87 on the noun units but 0.47--0.67 on the particle verbs. The protocol reproduces on
+MAGPIE and fails on AmbiStory, where target identity explains 8\% of the rating variance.
+\end{abstract}
+
+\section{Introduction}
+
+Compositionality is the degree to which the meaning of a multiword expression --- a fixed
+combination such as \emph{rain water} --- can be recovered from its parts. It is graded: \emph{rain water} is transparent --- the ordinary
+meaning of \emph{water} still accounts for what the compound means --- while \emph{lip
+service} is not, and an expression moves along the scale with the sentence. We use
+\emph{transparent}, \emph{literal} and \emph{idiomatic} in this sense throughout.
+Compositionality has been treated as a design constraint on cognitive architecture \citep{fodor1988} and as
+a graded property of constructions \citep{goldberg1995}; computational work has mostly
+operationalised the graded view at the type level, comparing a phrase vector with a
+composition of its parts \citep{cordeiro2019}. The shared task asks for the in-context
+version: given a target expression and one sentence, predict the rating annotators gave to
+the expression \emph{in that sentence}, separately for modifier and head of a noun compound.
+
+Our starting point is a negative observation. We prompted a language model to score every
+sentence, then asked how well one could do using only the identity of the target, ignoring the
+sentence. On the four noun-compound units that sentence-blind baseline beat the prompted
+model by 0.14 to 0.31 $\rho$: the model read the sentence, but its
+within-target variation was mostly noise. Removing target identity from predictions and
+ratings left a within-target correlation indistinguishable from zero ($-0.02$ to $+0.04$,
+intervals spanning zero). On the two particle-verb units the opposite held ($+0.20$ and
+$+0.21$).
+
+The asymmetry suggests a post-processing step rather than a better prompt. If within-target
+variation is noise, shrinking each prediction toward its target mean removes noise and leaves
+the between-target ordering, which is what $\rho$ measures. We call it \emph{word-level
+anchoring}; it has one free parameter per unit, chosen on a target-level half split and then
+frozen.
+
+We contribute a diagnostic that separates the two sources of predictive power together with a
+measurement of the word-level ceiling (Section~\ref{sec:ceiling}); a one-parameter layer that
+raises the mean $\rho$ over six units by 0.0740 at zero inference cost
+(Section~\ref{sec:exp}); and a boundary condition verified on two external datasets
+(Section~\ref{sec:boundary}). Three negative results (Section~\ref{sec:neg}) constrain the
+description.
+
+\section{Related Work}
+
+\paragraph{Compositionality prediction.}
+Distributional work treats compositionality as a ranking problem, comparing a phrase vector
+with a composition of its parts and evaluating with rank correlation \citep{cordeiro2019}. That
+formulation gives one score per expression and assumes constituents can be represented in
+isolation; the shared task removes both assumptions. Recent work brackets ours: probes of
+contextual encoders cover German compounds by layer and token \citep{miletic2025probing},
+idiomaticity is measured in embedding spaces \citep{wold2026measuring}, German particle verbs
+have a syntax-semantics literature
+\citep{bott2018particle,bott2015exploiting,batinic2018reconstruction}, compounds have been
+traced diachronically \citep{miletic2025diachronic} and tested under natural language inference
+\citep{qiu2026chinese}, and idiom benchmarks exist for Chinese \citep{fu2025chengyu}, Korean
+\citep{wang2025korean} and Japanese \citep{ohashi2026japanese}. All of it yields one score per
+expression per model, leaving sentence-to-sentence variation unaddressed.
+
+\paragraph{LLMs as raters, and shrinkage.}
+Prompting has been used to elicit transparency judgements and to narrow the compositionality
+gap \citep{press2023}. Three cautions apply: LLM judges have been analysed with item-response
+theory \citep{choi2026irt}; whether reasoning recovers annotator disagreement is open
+\citep{ni2026reasoning}; and fine-tuned encoders still beat LLMs on some multiword tasks
+\citep{bagdasarov2026cheese}. Shared-task metrics have been criticised as unstable
+\citep{phantat2026evaluating}, and the SemEval-2025 idiom task was ranked rather than scored
+\citep{yeginbergen2025hitz}; we interpret only $\rho$. Pulling an estimate toward a group mean
+is the James--Stein estimator \citep{james1961} in empirical-Bayes form; we claim no novelty for
+shrinkage and test whether a reliability estimated from predictions alone sets the amount. For
+two units we fuse with a contextual-shift signal by rank \citep{cormack2009}.
+
+\section{Task and Data}
+\label{sec:task}
+
+The task has four tracks: English and German noun compounds, and English and German particle
+verbs. A noun-compound item yields two ratings, one for the modifier (the first word) and one for the
+head (the second); a particle-verb item, a verb with a particle such as \emph{catch up}, yields
+one. This gives six scoring units. Ratings average ten integer judgements on a 0--5 scale, so targets are ordinal but not
+integer; the task overview (this volume) gives the protocol. The primary metric is
+Spearman's $\rho$ \citep{spearman1904} per unit; the organisers also report a context-variance
+correlation and the root mean squared error (RMSE).
+
+We carved a development set from the official training file by target, so no target appears in
+both parts. All comparisons use that set, recomputed on the intersection of items for which the
+rule baseline, the prompted scores and the contextual features all exist (722/609/312/296
+sentences). The official file holds 444 and 461 noun-compound targets (3{,}480 and 3{,}298
+sentences) and 158 particle-verb targets per language (1{,}557 and 1{,}490); our split holds
+out 89 and 92 (728 and 647 sentences) and 32 per language (316 and 305).
+
+\section{System}
+\label{sec:system}
+
+Two stages: a prompted score for every sentence, then a fixed-order post-processing chain.
+Only the first calls an external model.
+
+\subsection{Prompted scoring}
+
+The prompt places eight reference points on the 0--5 scale --- every half point above 3 and
+every full point below, each glossed in one line --- asks for one decimal place, and requires
+modifier and head to be judged separately. One decimal place matters: with integers many sentences
+collapse onto 5.0 and the ranking loses resolution.
+Decoding is deterministic.
+
+\subsection{Word-level anchoring}
+\label{sec:anchor}
+
+Let $p_i$ be the predicted score for sentence $i$, $g(i)$ the target it belongs to, and
+$\mu_{g}=\mathrm{mean}\{p_j : g(j)=g\}$. The anchored score is
+\begin{equation}
+\tilde{p}_i = \alpha\,\mu_{g(i)} + (1-\alpha)\,p_i, \qquad \alpha \in [0,1].
+\end{equation}
+Three properties follow. (i) No new prediction is introduced: $\mu_g$ averages outputs the
+model already produced. (ii) No human rating is read at test time: $\mu_g$ is computed over
+the test sentences of target $g$, and $\alpha$ is fixed beforehand. (iii) For fixed $\alpha$,
+$\tilde p$ is strictly increasing in $p$ within each target, so the within-target ordering is
+unchanged and only the between-target ordering moves. Property (iii) makes the step safe when
+within-target variation carries no signal, and explains why it cannot help when it does.
+
+$\alpha$ is selected per unit on a target-level half split: on one half we scan
+$\alpha \in \{0, 0.05, \ldots, 1\}$ and take the value that maximises $\rho$; the other half is
+scored once. We repeat nine times and take the median. For particle verbs we also test
+$\alpha = 0$.
+
+We tried three more elaborate alternatives, reported as negative results
+(Section~\ref{sec:neg}): separate weights for mean and residual, a component-word prior, and a
+machine-side criterion for the coefficient. None beat the single-parameter version; the simplicity of the step is a result of
+elimination.
+
+\subsection{Rank fusion for the two head units}
+
+For the two head units the anchored score is combined with a contextual-shift feature,
+$1-\cos(\mathbf{v}_{\text{sent}}, \bar{\mathbf{v}}_{\text{neutral}})$, where
+$\mathbf{v}_{\text{sent}}$ is the contextual vector of the constituent in the given sentence
+and $\bar{\mathbf{v}}_{\text{neutral}}$ its average across neutral carrier sentences, both from
+a frozen BERT model. The two signals are converted to percentile ranks and summed with a
+weight selected on the same splits. For the other four units the selected weight is zero;
+forcing it non-zero lowers the score.
+
+\subsection{Mapping ranks back to scores}
+
+The chain produces a ranking; the organisers require 0--5 scores. We map ranks to
+percentiles, read off the prompt score at the same percentile, and blend with a uniform
+sequence at 999:1 to break ties. The map is strictly monotone, so $\rho$ is identical to the
+rank-only version (asserted in the code), and the score distribution matches the prompt's,
+which keeps RMSE comparable.
+
+\section{Why anchoring: the word-level ceiling}
+\label{sec:ceiling}
+
+Define a ceiling that uses no model: for each sentence take the mean human rating of the
+\emph{other} sentences of the same target (leave-one-out). This predictor knows only which
+expression was used, so its $\rho$ against human scores estimates what target identity alone
+achieves. Appendix Table~\ref{tab:ceiling} reports it with two variants --- a group mean that includes
+the sentence itself (optimistic for short targets) and a split-half variant (conservative);
+the leave-one-out values are 0.717, 0.701, 0.466, 0.660, 0.869 and 0.667.
+
+
+
+On the four noun-compound units the prompted model (0.42--0.66) sits far
+below the ceiling (0.66--0.87): it reads the sentence and ranks worse than a predictor that
+only knows which two words are involved. On the English particle verbs the final score (0.688)
+exceeds the most optimistic ceiling (0.593); on the German ones (0.667) it matches the
+leave-one-out value and stays below the inclusive one (0.746). Neither particle-verb unit uses
+the contextual feature, so the English excess cannot come from sentence information. It comes
+from the estimator: the ceiling uses the observed target mean, which carries annotation noise,
+whereas the system uses the predicted mean, which is smoother. We build no mechanism on this:
+it bounds a noisy estimator, not target identity. The table also explains the two regimes: on noun compounds the model's within-target
+ordering is noise, so replacing it with the target mean loses nothing; on particle verbs it is
+signal, full shrinkage would destroy it, and the selected coefficients are correspondingly
+small (0.20 and 0.30).
+
+\section{Experiments}
+\label{sec:exp}
+
+\subsection{Setup}
+
+We compare five configurations on the same sentences: a rule baseline (frequency and string
+overlap), prompt only, prompt plus fusion, anchoring only, and anchoring plus fusion, all
+recomputed on the intersection set.
+
+\subsection{Main results}
+
+Table~\ref{tab:main} gives the primary metric. The mean rises from 0.5238 (prompt only) to
+0.5978 (anchoring plus fusion); anchoring alone accounts for 0.5734, and fusion adds 0.0244,
+concentrated in the two head units. Appendix Table~\ref{tab:delta} gives the same comparison as increments with bootstrap
+intervals; four units exclude zero, the two particle-verb units do not.
+
+\input{tables/t2_main}
+
+\subsection{Robustness of the coefficient}
+
+Four checks address the concern that $\alpha$ is fitted (Appendix~\ref{app:robust}). The gain is
+positive in all twenty target-level half splits for the four noun units; coefficients selected
+on one language retain 85--99\% of the gain on the other; and a coefficient estimated from
+predicted scores alone, without any human rating, gives a full-set mean of 0.5865 against
+0.5978. A coefficient needing no human rating at all comes from a second inference pass:
+$\alpha=\max(0,\,1-r_w/R_b)$, where $R_b$ is the between-target correlation of two runs' target
+means and $r_w$ their within-target correlation. It falls to zero when within-target orderings
+reproduce and rises to one when they do not. On the two German noun units a real second run
+returns $\alpha=0.69$ and $0.68$ against development choices of $0.85$ and $0.75$; on English
+particle verbs, where within-target variation is signal, $\alpha=0.18$ against a development
+choice of $0.20$, at a rank correlation of 0.7050 versus 0.7053 at the optimum and 0.6917
+without anchoring.
+
+\subsection{Secondary metrics}
+
+Context variance moves by at most 0.063 in absolute value: with fixed $\alpha$, within-target
+predicted standard deviations shrink by $(1-\alpha)$, so their ordering across targets is
+preserved. RMSE drops in all six units by 0.017 to 0.095, but the resulting values
+(0.72--1.13) sit close to the standard deviation of the human scores on the same units
+(0.58--1.12), which is the error a constant predictor would make; on four units the system is
+slightly worse than predicting the target mean. The scale is not calibrated, and we interpret
+only the ranking metric. A second ceiling comes from the annotations themselves: each rating
+averages ten judgements, so measurement error bounds any predictor at 0.81--0.93, and our
+scores reach 53\% to 79\% of that bound (Appendix~\ref{app:ceil}).
+
+\section{Analysis}
+\label{sec:analysis}
+
+\subsection{Where the gain comes from}
+
+Subtracting target means from predictions and ratings isolates the within-target
+component: on the four noun units it is $-0.023$, $+0.041$, $-0.019$ and $+0.018$, all with
+intervals spanning zero; on the two particle-verb units it is $+0.199$ and $+0.213$, excluding
+zero. Anchoring changes between-target ranks by construction and leaves within-target ones
+unchanged; the difference in within-target correlation between final and prompt scores spans
+zero in all six units.
+
+The nine-split medians are 0.70 and 0.75 for the English noun units, 0.85 and 0.75 for the
+German ones, 0.20 and 0.30 for the particle verbs, in line with each unit's $\eta^2$, the share of
+human-score variance explained by target identity (0.66--0.87 for noun compounds, 0.37 and 0.55
+for particle verbs). For a new dataset the
+ordering of operations is therefore: compute $\eta^2$, then the gap between the sentence-level
+and target-mean $\rho$; only when both are large is shrinkage worth trying.
+
+\subsection{Error analysis}
+
+The residual pattern is dominated by one bias: the prompted model rates literal readings too
+high, a bias also reported for compound verbs in an unrelated language \citep{shuvo2026pole}.
+Ninety percent of its English modifier scores fall at or above 4.0 against 47\% of human
+scores. The largest residuals are expressions used idiomatically in context but transparent in
+isolation: \emph{motive power} (human 0.80, system 4.50), \emph{silver wire} in a simile about
+sound (1.20 vs 4.80), \emph{catch up} in the sense of overtaking (1.44 vs 4.58). 
+
+Three slices locate the error (Appendix
+Tables~\ref{tab:error} and~\ref{tab:slices}). By annotator disagreement, a difficulty
+documented for other languages \citep{walsh2025annotating}, items with SD $\geq 1.2$ are 35\%
+of German noun-compound data but 96\% of the 20\% largest residuals, and 71\% and 95\% on
+English modifiers; part of this is mechanical. By
+direction, 35\% to 59\% of items are overestimated by more than half a point and 0\% to 18\%
+underestimated. By human score band, mean absolute error falls from 1.1--3.0 below 2 to
+0.3--0.6 at 4 or above. By component-word frequency the pattern reverses between languages, so
+frequency does not predict where the system fails.
+
+\subsection{Boundary across datasets}
+\label{sec:boundary}
+
+We ran the same protocol on MAGPIE (1{,}738 English idioms) and AmbiStory (SemEval-2026
+Task~5, ambiguous words paired with stories); Appendix Table~\ref{tab:cross} reports $\eta^2$,
+the selected coefficient and the held-out gain. A high $\eta^2$ is necessary: AmbiStory's is
+0.07, because each ambiguous word is paired with two opposing senses and the target-level prior
+is removed by construction, so the coefficient is zero and the gain zero or negative. It is not
+sufficient: MAGPIE's $\eta^2$ is 0.75, but its sentence-level $\rho$ is already 0.73, close to
+its target mean, leaving little room (0.0165 overall). The operative quantity is the distance
+between the sentence-level and target-mean correlations, both computable on a development set
+without human ratings.
+
+\section{Negative results}
+\label{sec:neg}
+
+First, deciding from a single run whether a
+unit should be shrunk: the within-target share of predicted variance correlated $+0.467$ with
+the realised gain across ten units (exact permutation test, $p=0.179$); a regression on contextual shift and sentence
+length did not separate the groups (0.004--0.037 vs 0.022--0.040); and the split-half correlation of
+within-target orderings ranged from $-0.034$ to $+0.030$, no larger than for the human scores
+themselves, so at 4--10 sentences per target the quantity is not estimable. Second, separate
+weights for the target mean and the within-target residual selected residual weights of
+0.4--0.7, contradicting the measured correlation of roughly zero; we treat that as overfitting.
+Third, an etymology-augmented prompt scored 0.4665 and 0.3395 on 218 rows against 0.4843 and
+0.3480 for the plain prompt of that period and 0.4471 and 0.3428 for the current one; the
+comparison changes sign across versions and both differences sit below the 0.1 smallest
+detectable effect.
+
+\section{Limitations}
+
+In the submitted system $\alpha$ is a per-unit constant taken from
+development data; a machine-side estimator matches it on noun compounds and fails on particle
+verbs, and a two-run calibration reproduces it where measured, at the cost of a second pass. The particle-verb units do not improve, and the noun units remain
+0.14--0.24 below their ceiling. AmbiStory is a counterexample to any general claim, and raw
+scores are not calibrated. We did not try fine-tuning, pairwise Bradley--Terry ranking, or
+retrieval over annotated sentences.
+
+\section{Conclusion}
+
+Shrinking sentence-level compositionality ratings toward their target means raises the mean
+rank correlation over six units from 0.5238 to 0.5978 without an additional model call. It
+works where target identity explains most of the rating variance and is inert elsewhere, a
+boundary measurable in advance. The remaining gap on noun compounds is
+a gap in target-level estimation, not in sentence reading.
+
+{\small
+\label{bodyend}
+\bibliography{refs}
+}
+
+\appendix
+\label{appstart}
+
+\section{Additional results}
+\label{app:tables}
+
+Table~\ref{tab:delta} gives the per-unit increment over prompt-only scoring with target-level
+intervals; Table~\ref{tab:robust} the coefficient-selection checks; Table~\ref{tab:error}
+absolute error by annotator disagreement; Table~\ref{tab:slices} the error sliced by direction
+and by human score band; Table~\ref{tab:cross} the two external datasets.
+
+\input{tables/t3_delta}
+\input{tables/t4_robust}
+\input{tables/t6_error}
+\input{tables/t9_slices}
+\input{tables/t7_cross}
+
+\section{Ceilings}
+\label{app:ceil}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Unit & Incl. self & Leave-one-out & Split-half \\
+\midrule
+EN-nn-M & 0.788 & 0.717 & 0.695 \\
+EN-nn-H & 0.777 & 0.701 & 0.678 \\
+EN-pv   & 0.593 & 0.466 & 0.436 \\
+DE-nn-M & 0.756 & 0.660 & 0.636 \\
+DE-nn-H & 0.912 & 0.869 & 0.862 \\
+DE-pv   & 0.746 & 0.667 & 0.650 \\
+\bottomrule
+\end{tabular}
+\caption{Word-level ceiling under three estimators. All three use human ratings of the target
+but no sentence-level model.}
+\label{tab:ceiling}
+\end{table}
+
+\input{tables/t8_ceiling}
+
+A ceiling that involves no system at all. Each rating averages ten annotations, so it carries
+measurement error of $\mathrm{Std}^2/10$; subtracting that from the observed variance leaves
+the true-score variance, and the square root of the ratio is the largest correlation any
+predictor can reach against these ratings. Table~\ref{tab:ceiling2} gives 0.81 to 0.93
+across the six units; our final scores reach 53\% to 79\% of that bound, lowest on German
+modifiers (52.6\%) and highest on English particle verbs (78.9\%). With no other system to
+compare against, this bound is the more informative reference, and it says the remaining room
+is larger on noun compounds than on particle verbs.
+
+\section{Robustness details}
+\label{app:robust}
+
+On twenty random target-level half splits, the coefficient chosen on one half is applied to the
+other; the held-out gain is positive in all twenty for the four noun units (Table~\ref{tab:robust}).
+Under a one-way random-effects model the reliability of the target mean is
+$a_{\mathrm{rel}}=\sigma_b^2/(\sigma_b^2+\sigma_w^2/n_0)$ with $n_0$ the effective target size; it
+matches or beats the gold-selected coefficient on held-out halves (0.0470 vs 0.0453, 0.0474 vs
+0.0450, 0.0980 vs 0.0852, 0.0340 vs 0.0301) and fails on particle verbs ($-0.042$ and $-0.040$).
+Coefficients selected on one language and applied to the other retain 85--99\% of the gain
+(0.0831 of 0.0954 on the modifier units).
+
+For the two English noun units, using an earlier prompt version as a stand-in for a second run
+gives $R_b=0.916$ and $0.871$, $r_w=0.296$ and $0.236$, hence $\alpha=0.68$ and $0.73$ against
+development optima of $0.70$ and $0.85$. For the two German units a real second run
+(647 sentences, two samples per sentence, temperature 0.7) gives $R_b=0.882$ and $0.940$ with
+$r_w=0.273$ and $0.296$, hence $\alpha=0.69$ and $0.68$; taking the two-run mean as the base
+prediction, the formula value costs at most $0.008$ $\rho$ against the development coefficient
+(0.4596 vs 0.4670 and 0.6502 vs 0.6502). For English particle verbs the second run gives
+$R_b=0.958$, $r_w=0.782$ and $\alpha=0.18$ against a development choice of $0.20$.
+
+\section{Reproduction}
+
+All numbers come from scripts in the accompanying repository
+(\url{https://github.com/GoluSith45/semeval-2027-task-5-golusith45}). \path{scripts/diag/unified.py}
+is the single source of truth for the six units; \path{scripts/diag/compare_plans.py},
+\path{scripts/diag/feasibility.py}, \path{scripts/diag/machine_alpha.py},
+\path{scripts/diag/anchor_cross.py} and \path{scripts/diag/error_analysis.py} produce the
+analyses. Tables are generated from the resulting JSON by
+\path{scripts/paper/make_tables.py}, so no number is copied by hand. Prompts are fixed
+text files; decoding uses one call per sentence at temperature 0 with a 16{,}384-token
+cap. The test plan derives its input paths from the split name; the coefficients are
+unchanged.
+
+\section{Prompt}
+\label{app:prompt}
+
+The English noun-compound prompt is reproduced verbatim below. The German noun-compound prompt and the two particle-verb prompts share its structure; they differ in the anchors for a single rating and in the distribution statistics quoted in the fourth block.
+
+{\footnotesize
+\begin{lstlisting}[breaklines=true,columns=fullflexible,basicstyle=\ttfamily\footnotesize,frame=none,aboveskip=2pt,belowskip=2pt]
+You are an annotator for a lexical-semantics dataset. Your job is to rate how much of a noun compound's meaning is contributed by each of its two constituents, in one specific sentence.
+
+WHAT YOU ARE RATING
+For each constituent, rate how far its ordinary literal meaning still accounts for what the compound means IN THIS SENTENCE.
+The scale is 0 to 5. Written answers below use one decimal place, because the human ratings you are predicting are averages over several annotators: about nine out of ten gold values carry a decimal, and the different sentences of one compound regularly differ by 0.3 or 0.4. Rounding those differences away throws away the signal the ranking metric is computed on.
+
+ANCHORS
+5.0  the literal meaning fully explains the constituent's role, with nothing added or shifted
+4.5  the literal meaning applies and only a minor conventional shift is present
+4.0  the literal meaning does most of the work, but the compound adds something the word alone does not say
+3.5  the literal meaning covers roughly half; the rest is conventional
+3.0  the literal meaning covers only part of it
+2.0  the literal meaning barely applies; you work back from the whole compound
+1.0  only a loose figurative or phonological link remains
+0.0  no relation at all
+
+HOW THE TWO CONSTITUENTS ACTUALLY DISTRIBUTE IN THIS DATASET
+In the English training annotations the modifier has a median of 3.90, with a quarter of items at 3.20 or below and a quarter at 4.40 or above. The head has a median of 4.10, with a quarter at 3.50 or below and a quarter at 4.60 or above.
+Two consequences follow. First, a modifier near 3 is entirely normal in this data, not a sign that you misread the sentence; roughly one item in four sits at or below 3.20. Second, the useful discrimination happens inside narrow bands --- between 4.0 and 4.5, and between 4.5 and 4.8 --- so 5.0 and 4.5 are not interchangeable answers.
+
+DO NOT COLLAPSE THE SCALE
+Do not give the same value to every item. If every modifier in a batch comes out as 5.0, or every head as 4.0, the batch has not been judged --- it has been defaulted. Before settling on 5.0, ask what the compound adds that the bare word does not say. If you cannot answer, 4.5 is the honest value, not 5.0.
+
+CONSTITUENT BY CONSTITUENT
+Rate the modifier and the head independently. A transparent modifier does not make the head transparent: the head often shifts from a concrete object to an institution, a system, a medium, or a type, and when it does it belongs at 3.0 or lower even if the modifier is fully literal.
+Within one compound, different sentences can and do receive different ratings: in "firing line" the modifier runs from 0.6 upward depending on whether the sentence uses the idiom or a literal line of fire. Judge only the sentence above.
+
+OUTPUT
+Reply with one line of JSON and nothing else. One decimal place, no explanation:
+{"modifier_score": <number 0-5, one decimal>, "head_score": <number 0-5, one decimal>}
+
+===DATA===
+TARGET COMPOUND: {Compound}
+LEFT CONSTITUENT (modifier): {Mod}
+RIGHT CONSTITUENT (head): {Head}
+SENTENCE: {Context}
+\end{lstlisting}
+}
+
+\end{document}

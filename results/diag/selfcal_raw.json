@@ -1,0 +1,50 @@
+{
+ "en-pv:Avg": {
+  "unit": "en-pv",
+  "gold_col": "Avg",
+  "pred_col": "pred_mod",
+  "n": 316,
+  "G": 32,
+  "R_between": 0.9578204356760682,
+  "r_within": 0.7823296919372797,
+  "alpha_hat": 0.18321883434750486,
+  "alpha_current": 0.2,
+  "alpha_best": 0.35,
+  "rho0": 0.6916905052075462,
+  "rho_current": 0.7049879054575261,
+  "rho_hat": 0.7049879054575261,
+  "rho_best": 0.7053030633458692
+ },
+ "de-nn:ModAvg": {
+  "unit": "de-nn",
+  "gold_col": "ModAvg",
+  "pred_col": "pred_mod",
+  "n": 647,
+  "G": 92,
+  "R_between": 0.881733917184998,
+  "r_within": 0.2732174424466875,
+  "alpha_hat": 0.6901361770011584,
+  "alpha_current": 0.85,
+  "alpha_best": 0.9,
+  "rho0": 0.4065587945684006,
+  "rho_current": 0.46702442876744465,
+  "rho_hat": 0.4595516448740132,
+  "rho_best": 0.4674518111185331
+ },
+ "de-nn:HeadAvg": {
+  "unit": "de-nn",
+  "gold_col": "HeadAvg",
+  "pred_col": "pred_head",
+  "n": 647,
+  "G": 92,
+  "R_between": 0.9404450215464022,
+  "r_within": 0.2962745079474076,
+  "alpha_hat": 0.6849635000882512,
+  "alpha_current": 0.75,
+  "alpha_best": 0.4,
+  "rho0": 0.6200777037137136,
+  "rho_current": 0.6501800144726633,
+  "rho_hat": 0.6501844667822002,
+  "rho_best": 0.6531393946932976
+ }
+}

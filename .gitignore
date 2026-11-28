@@ -1,0 +1,68 @@
+# Local API key (never commit)
+scripts/config_local.py
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+*.bak
+*.bak[0-9]
+
+# Large assets: word vectors, semantic intermediates, literature PDFs, local LaTeX
+data/models/
+data/etym/
+data/sem/
+_refs/
+tools/vendor/
+
+# Working material that is not part of the published artifact
+docs/
+tutorial/
+tools/
+archive/
+release/
+submissions/
+logs/
+
+# Scratch runs
+data/_*
+data/*shard*.tsv
+data/README.txt
+results/_*
+scripts/lit/
+scripts/ety/
+__pycache__/
+*.pyc
+
+# Only the result files already tracked are part of the artifact
+results/*.csv
+results/*.json
+results/*.md
+results/*.txt
+results/diag/*
+resume_de_nn.bat
+
+# Working data and prompts not part of the reported runs
+data/*.zip
+data/*-train.tsv
+data/*trainonly.tsv
+data/*-trial.tsv
+paper/*.md
+prompts/v0_*.txt
+prompts/v1_*.txt
+prompts/v2_*.txt
+prompts/v3_*.txt
+prompts/v4_rubric_de_nn.txt
+prompts/v5_rubric_de_nn.txt
+prompts/v6_base_en_nn.txt
+prompts/v6_etym_en_nn.txt
+prompts/v7_*.txt
+scripts/diag/README.md
+
+# Packaging and reporting helpers (kept locally, not part of the artifact)
+scripts/report_all_units.py
+scripts/make_portable_copy.py
+scripts/build_release.py

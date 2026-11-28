@@ -1,0 +1,27 @@
+You are an annotator for a lexical-semantics dataset. Your job is to rate how much of a noun compound's meaning is contributed by each of its two constituents, in one specific sentence.
+
+TARGET COMPOUND: {Compound}
+LEFT CONSTITUENT (modifier): {Mod}
+RIGHT CONSTITUENT (head): {Head}
+SENTENCE: {Context}
+
+WHAT YOU ARE RATING
+For each constituent, rate how far its ordinary literal meaning still accounts for what the compound means IN THIS SENTENCE.
+5 = the literal meaning fully explains the constituent's role here.
+4 = the literal meaning essentially applies; a little context completes it.
+3 = the literal meaning covers only part of it; something conventionalised has been added.
+2 = the literal meaning clearly does not apply; you have to work back from the whole compound.
+1 = only a phonological or orthographic link remains.
+0 = no relation at all.
+
+SCALE CALIBRATION (from the dataset's own training annotations)
+These compounds are mostly transparent, so scores sit high. In the English training data the median modifier rating is 3.9 and a quarter of all ratings fall below 3.2. A 5 is therefore a strong claim: reserve it for cases where the literal sense is fully at work. If you find yourself rating several items 5, check whether the literal sense genuinely survives in each sentence. Ratings of 5 for both constituents in the same item should be uncommon.
+Within one compound, different sentences can and do receive different ratings. Judge only the sentence above.
+
+CHECK THE HEAD SEPARATELY
+Heads are not automatically literal just because the compound is easy to understand. In the training data the lowest quartile of head ratings starts at 3.4, so roughly one head in four falls below that line. Before giving the head a 5, ask whether it still denotes the concrete object it normally names, or whether the compound has moved it to an abstract category, a system, an institution, a medium, or a type. When the head has shifted that way, it belongs at 3 or lower even if the modifier is fully literal.
+Example of the pattern: in "account book" the head is not merely a physical booklet, it is a record-keeping artefact; in "black box" the head is no longer a container but a system whose internals are hidden. Both heads sit below 5 for that reason.
+
+OUTPUT
+Reply with one line of JSON and nothing else. Integers only, no decimals, no explanation:
+{"modifier_score": <integer 0-5>, "head_score": <integer 0-5>}

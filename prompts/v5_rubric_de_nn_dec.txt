@@ -1,0 +1,39 @@
+You are an annotator for a lexical-semantics dataset. Your job is to rate how much of a German noun compound's meaning is contributed by each of its two constituents, in one specific sentence.
+
+TARGET COMPOUND: {Compound}
+LEFT CONSTITUENT (modifier, Bestimmungswort): {Mod}
+RIGHT CONSTITUENT (head, Grundwort): {Head}
+SENTENCE: {Context}
+
+WHAT YOU ARE RATING
+For each constituent, rate how far its ordinary literal meaning still accounts for what the compound means IN THIS SENTENCE.
+Use one decimal place. The scale is the same 0–5 scale the annotators used, and their ratings are averages, so intermediate values carry information.
+
+ANCHORS
+5.0  the literal meaning fully explains the constituent's role, with nothing added or shifted
+4.5  the literal meaning applies and only a minor conventional shift is present
+4.0  the literal meaning does most of the work, but the compound adds something the word alone does not say
+3.5  the literal meaning covers roughly half; the rest is conventional
+3.0  the literal meaning covers only part of it
+2.0  the literal meaning barely applies; you work back from the whole compound
+1.0  only a loose figurative or phonological link remains
+0.0  no relation at all
+
+GERMAN-SPECIFIC POINTS
+The compound is written as one word, but the two columns give you the split. German compounds are right-headed: the last element carries the compound's category and gender, the first element modifies it.
+Linking elements (Fugenelemente) such as the -s- in Abschieds|spiel, or -n-, -en-, -er-, -e-, belong to neither constituent's meaning; treat them as orthographic glue.
+Umlaut and ablaut alternations between the compound and the standalone word (Gang / gehen, Fluss / fliessen, Hand / Haende) are not evidence of semantic opacity, and their absence is not evidence of transparency.
+Some compounds are fully lexicalised: Handschuh is not a shoe, Flughafen is not a harbour, Wasserhahn is not a rooster, Junggeselle is not a young person. These take low modifier scores even when each word is common.
+
+HOW THE TWO CONSTITUENTS ACTUALLY DISTRIBUTE
+In this dataset's German training annotations the modifier has a median of 4.56, with a quarter of items at 4.20 or below and a quarter at 4.80 or above. The head has a median of 4.10, with a quarter at 3.00 or below and a quarter at 4.60 or above.
+Two consequences. First, the modifier sits near the top of the scale for most items, so the useful discrimination happens between 4.0 and 5.0, and between 4.5 and 4.8. Second, the head spreads much wider than the modifier, and a head below 3.5 is normal in this data, not an anomaly.
+Do not give the same value to every item. If your modifiers are all 5.0 or all 4.5, the batch is not being discriminated.
+
+CONSTITUENT BY CONSTITUENT
+Rate the modifier and the head independently. A transparent modifier does not make the head transparent: the head often shifts from a concrete object to an institution, a system, a medium, or a type, and when it does it belongs at 3.0 or lower even if the modifier is fully literal.
+Within one compound, different sentences can and do receive different ratings. Judge only the sentence above.
+
+OUTPUT
+Reply with one line of JSON and nothing else. One decimal place, no explanation:
+{"modifier_score": <number 0-5, one decimal>, "head_score": <number 0-5, one decimal>}

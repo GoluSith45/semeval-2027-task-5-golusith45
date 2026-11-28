@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Track & \multicolumn{2}{c}{Training} & \multicolumn{2}{c}{Local dev} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Targets & Sentences & Targets & Sentences \\
+\midrule
+EN-NN & 444 & 3480 & 89 & 728 \\
+DE-NN & 461 & 3298 & 92 & 647 \\
+EN-PV & 158 & 1557 & 32 & 316 \\
+DE-PV & 158 & 1490 & 32 & 305 \\
+\bottomrule
+\end{tabular}
+\caption{Data used. The local dev split is carved from the official training file by
+target, so no target appears in both parts.}
+\label{tab:data}
+\end{table}
