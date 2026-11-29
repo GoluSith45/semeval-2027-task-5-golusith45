@@ -180,9 +180,11 @@ Unit & gold & $a_{\mathrm{rel}}$ & ICC & gold & $a_{\mathrm{rel}}$ & ICC & $a_{\
 \bottomrule
 \end{tabular}
 \caption{Robustness of the shrinkage coefficient. Halves are target-level; twenty
-random splits. $a_{\mathrm{rel}}$ and ICC are estimated from predicted scores only, so
-they need no human ratings. The last column applies the full-dev $a_{\mathrm{rel}}$
-to prompted units; particle verbs are left unshrunk by prior.}
+random splits. The gold column is the median over these twenty splits, while the frozen
+coefficient in Table~\ref{tab:main} comes from a separate nine-split draw, so the two can
+differ by one grid step. $a_{\mathrm{rel}}$ and ICC are estimated from predicted scores
+only, so they need no human ratings. The last column applies the full-dev
+$a_{\mathrm{rel}}$ to prompted units; particle verbs are left unshrunk by prior.}
 \label{tab:robust}
 \end{table}
 """

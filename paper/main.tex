@@ -226,13 +226,14 @@ predicted scores alone, without any human rating, gives a full-set mean of 0.586
 0.5978. A coefficient needing no human rating at all comes from a second inference pass:
 $\alpha=\max(0,\,1-r_w/R_b)$, where $R_b$ is the between-target correlation of two runs' target
 means and $r_w$ their within-target correlation. It falls to zero when within-target orderings
-reproduce and rises to one when they do not. On the two German noun units a real second run
-returns $\alpha=0.69$ and $0.68$ against development choices of $0.85$ and $0.75$; on English
-particle verbs, where within-target variation is signal, $\alpha=0.18$ against a development
-choice of $0.20$, at a rank correlation of 0.7050 versus 0.7053 at the optimum and 0.6917
-without anchoring. On the German particle verbs a second run gives $R_b=0.979$ and
-$r_w=0.534$, hence $\alpha=0.45$ against a development choice of $0.30$; the coefficient that
-maximises $\rho$ on the same split is 0.40, so the formula lands closer to the optimum than the
+reproduce and rises to one when they do not. On all six units a real second run returns
+$\alpha$ within $0.16$ of the development choice: $0.75$ and $0.72$ on the English noun units
+(development $0.70$ and $0.75$), $0.69$ and $0.68$ on the German ones ($0.85$ and $0.75$),
+$0.18$ on English particle verbs ($0.20$), and $0.45$ on German particle verbs ($0.30$). With
+the two-run mean as the base prediction, the formula value costs at most $0.008$ $\rho$ in
+every unit. On English particle verbs, where within-target variation is signal, the rank
+correlation is 0.7050 against 0.7053 at the optimum and 0.6917 without anchoring; on the German
+particle verbs the best coefficient is 0.40, so the formula lands closer to the optimum than the
 development split does.
 
 \subsection{Secondary metrics}
@@ -318,7 +319,7 @@ detectable effect.
 
 In the submitted system $\alpha$ is a per-unit constant taken from
 development data; a machine-side estimator matches it on noun compounds and fails on particle
-verbs, and a two-run calibration reproduces it where measured, at the cost of a second pass. The particle-verb units do not improve, and the noun units remain
+verbs, and a two-run calibration reproduces it on all six units at the cost of a second pass. The particle-verb units do not improve, and the noun units remain
 0.14--0.24 below their ceiling. AmbiStory is a counterexample to any general claim, and raw
 scores are not calibrated. We did not try fine-tuning, pairwise Bradley--Terry ranking, or
 retrieval over annotated sentences.
@@ -399,10 +400,11 @@ matches or beats the gold-selected coefficient on held-out halves (0.0470 vs 0.0
 Coefficients selected on one language and applied to the other retain 85--99\% of the gain
 (0.0831 of 0.0954 on the modifier units).
 
-For the two English noun units, using an earlier prompt version as a stand-in for a second run
-gives $R_b=0.916$ and $0.871$, $r_w=0.296$ and $0.236$, hence $\alpha=0.68$ and $0.73$ against
-development optima of $0.70$ and $0.85$. For the two German units a real second run
-(647 sentences, two samples per sentence, temperature 0.7) gives $R_b=0.882$ and $0.940$ with
+For the two English noun units a real second run (728 sentences, two samples per sentence,
+temperature 0.7) gives $R_b=0.929$ and $0.945$ with $r_w=0.232$ and $0.263$, hence $\alpha=0.75$
+and $0.72$ against development choices of $0.70$ and $0.75$; the formula value changes $\rho$ by
+$-0.0003$ and $+0.0001$. For the two German units the same procedure
+(647 sentences) gives $R_b=0.882$ and $0.940$ with
 $r_w=0.273$ and $0.296$, hence $\alpha=0.69$ and $0.68$; taking the two-run mean as the base
 prediction, the formula value costs at most $0.008$ $\rho$ against the development coefficient
 (0.4596 vs 0.4670 and 0.6502 vs 0.6502). For English particle verbs the second run gives

@@ -17,8 +17,10 @@ DE-pv & 0.05 & 0.90 & 0.50 & +0.0051 & -0.0396 & +0.0172 & 0.6426 \\
 \bottomrule
 \end{tabular}
 \caption{Robustness of the shrinkage coefficient. Halves are target-level; twenty
-random splits. $a_{\mathrm{rel}}$ and ICC are estimated from predicted scores only, so
-they need no human ratings. The last column applies the full-dev $a_{\mathrm{rel}}$
-to prompted units; particle verbs are left unshrunk by prior.}
+random splits. The gold column is the median over these twenty splits, while the frozen
+coefficient in Table~\ref{tab:main} comes from a separate nine-split draw, so the two can
+differ by one grid step. $a_{\mathrm{rel}}$ and ICC are estimated from predicted scores
+only, so they need no human ratings. The last column applies the full-dev
+$a_{\mathrm{rel}}$ to prompted units; particle verbs are left unshrunk by prior.}
 \label{tab:robust}
 \end{table*}

@@ -44,8 +44,9 @@ python scripts/diag/compare_plans.py    # five configurations on the same senten
 python scripts/make_fusion_submission.py --plan dev   # writes submission files to submissions/dev/
 ```
 
-The second one prints the rule baseline 0.3289, prompt-only 0.5238, the earlier fusion-only
-line 0.5675, anchoring 0.5734, and anchoring plus fusion 0.5978.
+The second one prints the rule baseline 0.3289, prompt-only 0.5238, prompt plus fusion
+0.5675, anchoring only 0.5734, and anchoring plus fusion 0.5978. The four numbers are the
+five configurations in the paper's main table, not successive versions of the system.
 
 ## 3. Re-running the model (optional)
 

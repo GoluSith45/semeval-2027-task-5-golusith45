@@ -142,8 +142,17 @@ def main():
                 v = h[bi].float().cpu()
                 vp = pool(v, cidx); vm = pool(v, midx); vh = pool(v, hidx); vs = pool(v, sidx)
                 per_layer.append((vp, vm, vh, vs))
+            # 2026-11-28 修：test TSV 只有 ContextID/Compound/Mod/Head/Context，
+            # 没有人工分列。金标准只用于第 4 步的逐层 rho，不参与特征计算；
+            # 缺列时留空并跳过 rho，特征照常写出。
+            def _gold(col):
+                v = r.get(col, "")
+                try:
+                    return float(v)
+                except (TypeError, ValueError):
+                    return None
             recs.append((r["ContextID"], r[args.comp_col], r[args.mod_col], r[args.head_col],
-                         float(r[args.gold_mod]), float(r[args.gold_head]), per_layer))
+                         _gold(args.gold_mod), _gold(args.gold_head), per_layer))
     ok = [x for x in recs if x is not None]
     print("上下文对齐成功 %d / %d（复合词整串未命中 %d）" % (len(ok), len(rows), miss))
 
@@ -185,7 +194,12 @@ def main():
                             round(cos(vm, vh), 5)])
     print("写出", args.out)
 
-    # ---------- 4. 逐层 ρ ----------
+    # ---------- 4. 逐层 ρ（仅当输入带人工分时） ----------
+    with open(args.out, encoding="utf-8-sig", newline="") as f:
+        has_gold = any(x["ModAvg"] and x["HeadAvg"] for x in csv.DictReader(f))
+    if not has_gold:
+        print("\n输入无人工分列，跳过逐层 rho；特征文件已写出，可直接供提交脚本使用。")
+        return
     data = {}
     with open(args.out, encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):

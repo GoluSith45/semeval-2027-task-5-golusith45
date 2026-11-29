@@ -35,9 +35,10 @@ CASES = [
     ("de-nn Head", "de-nn", "Compound", "HeadAvg", 1, "results/de-nn-dev-v5dec-full.csv"),
     ("de-pv", "de-pv", "ParticleVerb", "Avg", 0, "results/de-pv-dev-v4-full.csv"),
 ]
-# 留出验证选出的中位数 alpha
-BEST = {"en-nn Mod": 0.70, "en-nn Head": 0.75, "en-pv": 0.05,
-        "de-nn Mod": 0.85, "de-nn Head": 0.80, "de-pv": 0.35}
+# 留出验证选出的中位数 alpha。2026-11-28 订正：原值 en-pv .05、de-nn Head .80、
+# de-pv .35 是早期口径；现与统一出口 scripts/diag/unified.py 的 CFG 保持一致。
+BEST = {"en-nn Mod": 0.70, "en-nn Head": 0.75, "en-pv": 0.20,
+        "de-nn Mod": 0.85, "de-nn Head": 0.75, "de-pv": 0.30}
 
 
 def read_gold(tag, key, col):

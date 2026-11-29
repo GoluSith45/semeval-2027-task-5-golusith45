@@ -62,5 +62,37 @@
   "rho_current": 0.6744883823390193,
   "rho_hat": 0.6775321562411631,
   "rho_best": 0.6782340739158199
+ },
+ "en-nn:ModAvg": {
+  "unit": "en-nn",
+  "gold_col": "ModAvg",
+  "pred_col": "pred_mod",
+  "n": 728,
+  "G": 89,
+  "R_between": 0.9291193862840896,
+  "r_within": 0.2317624635280403,
+  "alpha_hat": 0.750556853134936,
+  "alpha_current": 0.7,
+  "alpha_best": 0.55,
+  "rho0": 0.5243160821363667,
+  "rho_current": 0.5493751646431001,
+  "rho_hat": 0.5491407432234695,
+  "rho_best": 0.5516686494678956
+ },
+ "en-nn:HeadAvg": {
+  "unit": "en-nn",
+  "gold_col": "HeadAvg",
+  "pred_col": "pred_head",
+  "n": 728,
+  "G": 89,
+  "R_between": 0.9453418404659617,
+  "r_within": 0.2626883579677306,
+  "alpha_hat": 0.7221234195682582,
+  "alpha_current": 0.75,
+  "alpha_best": 0.85,
+  "rho0": 0.4344483041595142,
+  "rho_current": 0.4757003661776698,
+  "rho_hat": 0.475820438423131,
+  "rho_best": 0.4774432011108762
  }
 }
